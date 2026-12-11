@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ScamShield – Operational & Status Monitoring Control Console</title>
+  <link rel="stylesheet" href="options.css">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #151d30 0%, #090e1a 65%, #05070d 100%);
+      color: #F3F4F6;
+      padding: 40px 20px;
+      margin: 0;
+      min-height: 100vh;
+      box-sizing: border-box;
+    }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      background: rgba(17, 24, 39, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 28px 32px;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+      position: relative;
+    }
+    .console-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+    .console-title-group h1 {
+      color: #38BDF8;
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0 0 4px;
+      letter-spacing: -0.3px;
+    }
+    .console-sub {
+      color: #94A3B8;
+      font-size: 12px;
+      margin: 0;
+    }
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #10B981;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 5px 12px;
+      border-radius: 99px;
+      letter-spacing: 0.5px;
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10B981;
+      box-shadow: 0 0 8px #10B981;
+    }
+    .setting-group { margin-bottom: 22px; }
+    label {
+      display: block;
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 8px;
+      color: #E2E8F0;
+      letter-spacing: 0.2px;
+    }
+    .label-hint {
+      display: block;
+      font-size: 11.5px;
+      color: #94A3B8;
+      font-weight: normal;
+      margin-top: 2px;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      color: #F8FAFC;
+      font-family: monospace;
+      font-size: 13px;
+      box-sizing: border-box;
+      transition: all 0.2s ease;
+    }
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #38BDF8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+    .btn-save {
+      background: linear-gradient(135deg, #10B981, #059669);
+      color: #fff;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+    }
+    .btn-save:hover {
+      background: linear-gradient(135deg, #059669, #047857);
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.45);
+    }
+    .status-msg { margin-top: 15px; font-size: 13px; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="console-header">
+      <div class="console-title-group">
+        <h1>🛡️ ScamShield Operational Control Console</h1>
+        <p class="console-sub">Manage operational parameters & threat detection endpoints • HCL_IT_CYBR_2045</p>
+      </div>
+      <div class="live-badge">
+        <span class="live-dot"></span>
+        OPERATIONAL
+      </div>
+    </div>
+    
+    <div class="setting-group" style="margin-top: 20px;">
+      <label for="endpoint-input">
+        Flask Machine Learning Endpoint Gateway
+        <span class="label-hint">Live telemetry API address for remote ML heuristics</span>
+      </label>
+      <input type="text" id="endpoint-input" placeholder="http://localhost:5000/check">
+    </div>
+
+    <div class="setting-group">
+      <label for="blacklist-input">
+        Custom Operational Blacklist Entries (Comma-Separated)
+        <span class="label-hint">Domain patterns that trigger immediate high-priority operational blocks</span>
+      </label>
+      <input type="text" id="blacklist-input" placeholder="example-scam.com, fake-login-verify.net">
+    </div>
+
+    <button class="btn-save" id="save-admin-btn">Commit Operational Engine Settings</button>
+    <div class="status-msg" id="status-display"></div>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>

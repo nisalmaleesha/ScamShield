@@ -1,0 +1,29 @@
+# Secrets and environment files
+.env
+.env.*
+**/.env
+**/.env.*
+**/GeoIP.conf
+secrets/
+**/secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local editor, Python and cache files
+.vs/
+**/.vs/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.db
+*.sqlite
+*.sqlite3
+
+# Local data and duplicate archive
+ml_backend/malicious_urls.csv
+ml_backend/reported_scams.txt
+Scam_Detection_Fixed.zip

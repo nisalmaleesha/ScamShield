@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ScamShield Operational & Status Monitoring Dashboard</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      width: 350px;
+      background: radial-gradient(circle at 50% 0%, #151d30 0%, #090e1a 65%, #05070d 100%);
+      color: #F3F4F6;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      padding: 18px 16px 14px;
+      line-height: 1.4;
+    }
+
+    /* Top Command & Operational Header */
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 10px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #38BDF8;
+      flex-shrink: 0;
+    }
+
+    .brand-meta {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: #94A3B8;
+      text-transform: uppercase;
+    }
+
+    .top-domain {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #FFFFFF;
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 175px;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #10B981;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 3px 8px;
+      border-radius: 99px;
+      letter-spacing: 0.5px;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10B981;
+      box-shadow: 0 0 6px #10B981;
+      animation: ss-pulse 1.8s infinite ease-in-out;
+    }
+
+    @keyframes ss-pulse {
+      0% { transform: scale(0.95); opacity: 0.8; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      70% { transform: scale(1.1); opacity: 1; box-shadow: 0 0 0 5px rgba(16, 185, 129, 0); }
+      100% { transform: scale(0.95); opacity: 0.8; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    /* Subsystem Status Probes Strip */
+    .subsystem-strip {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .subsystem-box {
+      flex: 1;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 7px;
+      padding: 5px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .subsystem-k {
+      font-size: 9px;
+      color: #94A3B8;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .subsystem-v {
+      font-size: 10px;
+      font-weight: 800;
+      margin-top: 1px;
+    }
+
+    /* Operational Risk Gauge Hero */
+    .hero-gauge {
+      background: rgba(17, 24, 39, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 14px 12px;
+      text-align: center;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .score-container {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 4px;
+      margin-bottom: 2px;
+    }
+
+    .big-score {
+      font-size: 46px;
+      font-weight: 900;
+      color: #FFFFFF;
+      line-height: 1;
+      letter-spacing: -2px;
+    }
+
+    .score-denom {
+      font-size: 13px;
+      font-weight: 700;
+      color: #64748B;
+    }
+
+    .beta-badge {
+      font-size: 9px;
+      font-weight: 800;
+      color: #60A5FA;
+      background: #1E3A8A;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-left: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .verdict-text {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #F97316;
+      margin-bottom: 3px;
+      letter-spacing: 0.3px;
+    }
+
+    .sub-warning {
+      font-size: 11.5px;
+      color: #94A3B8;
+      line-height: 1.4;
+      padding: 0 4px;
+    }
+
+    /* Telemetry Status Monitoring Card */
+    .telemetry-card {
+      background: rgba(17, 24, 39, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 4px 12px;
+      margin-bottom: 12px;
+    }
+
+    .telemetry-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      font-size: 12px;
+    }
+
+    .telemetry-row:last-child {
+      border-bottom: none;
+    }
+
+    .row-label {
+      color: #94A3B8;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      font-size: 11.5px;
+    }
+
+    .row-val {
+      font-weight: 600;
+      color: #F9FAFB;
+      text-align: right;
+    }
+
+    .val-age {
+      color: #10B981 !important;
+      font-weight: 700 !important;
+    }
+
+    .val-none-red {
+      color: #EF4444 !important;
+      font-weight: 700 !important;
+    }
+
+    .val-none-green {
+      color: #10B981 !important;
+      font-weight: 700 !important;
+    }
+
+    /* Operational Response CTAs */
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .action-btn {
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      border: 1px solid transparent;
+      font-family: inherit;
+    }
+
+    .btn-forensics {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.3);
+      color: #38BDF8;
+    }
+
+    .btn-forensics:hover {
+      background: rgba(56, 189, 248, 0.22);
+      color: #FFFFFF;
+    }
+
+    .btn-report {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.3);
+      color: #F59E0B;
+    }
+
+    .btn-report:hover {
+      background: rgba(245, 158, 11, 0.22);
+      color: #FFFFFF;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 10px;
+      color: #64748B;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Operational Header -->
+  <div class="brand-bar">
+    <div class="brand-left">
+      <div class="brand-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div class="brand-meta">
+        <span class="brand-title">OPERATIONAL STATUS MONITOR</span>
+        <div class="top-domain" id="p-domain">Loading...</div>
+      </div>
+    </div>
+    <div class="live-badge">
+      <span class="live-dot"></span>
+      LIVE
+    </div>
+  </div>
+
+  <!-- Real-Time Subsystem Sensor Health Strip -->
+  <div class="subsystem-strip">
+    <div class="subsystem-box">
+      <span class="subsystem-k">🔒 SSL PROBE</span>
+      <span class="subsystem-v" id="p-sub-ssl" style="color:#10B981;">CHECKING</span>
+    </div>
+    <div class="subsystem-box">
+      <span class="subsystem-k">🛡️ HEURISTIC</span>
+      <span class="subsystem-v" id="p-sub-heur" style="color:#10B981;">MONITORED</span>
+    </div>
+    <div class="subsystem-box">
+      <span class="subsystem-k">🌐 WHOIS</span>
+      <span class="subsystem-v" id="p-sub-probe" style="color:#10B981;">RESOLVED</span>
+    </div>
+  </div>
+
+  <!-- Operational Threat Gauge Hero -->
+  <div class="hero-gauge">
+    <div class="score-container">
+      <span class="big-score" id="p-score">0</span>
+      <span class="score-denom">/ 100</span>
+      <span class="beta-badge">RISK INDEX</span>
+    </div>
+    <div class="verdict-text" id="p-verdict">Auditing...</div>
+    <div class="sub-warning" id="p-subwarning">Auditing active website telemetry & heuristics.</div>
+  </div>
+
+  <!-- Monitored Telemetry Table Card -->
+  <div class="telemetry-card">
+    <div class="telemetry-row">
+      <span class="row-label">▣ Registrar</span>
+      <span class="row-val" id="p-registrar">Checking...</span>
+    </div>
+    <div class="telemetry-row">
+      <span class="row-label">🕒 Domain Age</span>
+      <span class="row-val val-age" id="p-age">Checking...</span>
+    </div>
+    <div class="telemetry-row">
+      <span class="row-label">◉ IP Country</span>
+      <span class="row-val" id="p-country">Checking...</span>
+    </div>
+    <div class="telemetry-row">
+      <span class="row-label">❖ Popularity</span>
+      <span class="row-val val-none-green" id="p-popularity">Loading...</span>
+    </div>
+    <div class="telemetry-row">
+      <span class="row-label">◈ Threat Level</span>
+      <span class="row-val val-none-green" id="p-threat">None</span>
+    </div>
+    <div class="telemetry-row" style="border-top: 1px dashed rgba(255,255,255,0.08); margin-top: 4px; padding-top: 5px;">
+      <span class="row-label" style="font-size: 10px; color: #64748B;">ℹ Data Source</span>
+      <span class="row-val" id="p-source" style="font-size: 10px; color: #94A3B8; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Live Traceable Providers</span>
+    </div>
+    <div class="telemetry-row">
+      <span class="row-label" style="font-size: 10px; color: #64748B;">⏱ Checked At</span>
+      <span class="row-val" id="p-checked-at" style="font-size: 10px; color: #94A3B8;">Just now</span>
+    </div>
+  </div>
+
+  <!-- Operational Action CTAs -->
+  <div class="action-row">
+    <button class="action-btn btn-forensics" id="full-analysis-link">
+      🔍 Full Operational Audit
+    </button>
+    <button class="action-btn btn-report" id="report-link">
+      🚨 Log Incident / Admin
+    </button>
+  </div>
+
+  <div class="footer-note">
+    ScamShield Operational & Status Monitoring Engine • v2.4
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
